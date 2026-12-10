@@ -18,6 +18,26 @@ groups:
           severity: warning
         annotations:
           summary: "{{ $labels.instance }} {{ $labels.mountpoint }} is over 90% full"
+      - alert: FilesystemCritical
+        expr: >-
+          node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+          / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"} < 0.02
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }} {{ $labels.mountpoint }} has under 2% free"
+      - alert: FilesystemFillingUp
+        expr: >-
+          predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}[1h],
+          4 * 3600) < 0
+          and node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+          / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"} < 0.40
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }} {{ $labels.mountpoint }} will be full within 4 hours"
       - alert: InodesAlmostExhausted
         expr: >-
           node_filesystem_files_free{fstype!~"tmpfs|overlay|squashfs"}
@@ -27,6 +47,22 @@ groups:
           severity: warning
         annotations:
           summary: "{{ $labels.instance }} {{ $labels.mountpoint }} has under 10% inodes free"
+      - alert: InodesCritical
+        expr: >-
+          node_filesystem_files_free{fstype!~"tmpfs|overlay|squashfs"}
+          / node_filesystem_files{fstype!~"tmpfs|overlay|squashfs"} < 0.01
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }} {{ $labels.mountpoint }} inodes are over 99% used"
+      - alert: FilesystemReadOnly
+        expr: node_filesystem_readonly{fstype!~"tmpfs|overlay|squashfs|iso9660"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }} {{ $labels.mountpoint }} switched to read-only"
       - alert: HighLoad
         expr: node_load5 / count without (cpu, mode) (node_cpu_seconds_total{mode="idle"}) > 2
         for: 10m
@@ -41,3 +77,23 @@ groups:
           severity: warning
         annotations:
           summary: "{{ $labels.instance }} has {{ $value }} processes in D state (I/O wait)"
+      - alert: TooManyTcpConnections
+        expr: node_netstat_Tcp_CurrEstab > 500
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }} has {{ $value }} open TCP connections (possible flood)"
+      - alert: HostRebooted
+        expr: time() - node_boot_time_seconds < 600
+        labels:
+          severity: info
+        annotations:
+          summary: "{{ $labels.instance }} rebooted in the last 10 minutes"
+      - alert: KernelVersionMismatch
+        expr: count(count by (release) (node_uname_info)) > 1
+        for: 30m
+        labels:
+          severity: info
+        annotations:
+          summary: "Hosts are running {{ $value }} different kernel versions"
