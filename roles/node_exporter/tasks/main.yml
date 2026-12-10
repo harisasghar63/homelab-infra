@@ -1,0 +1,16 @@
+---
+- name: Gather service facts
+  ansible.builtin.service_facts:
+
+- name: Install node_exporter only if it is not already present
+  ansible.builtin.apt:
+    name: prometheus-node-exporter
+    state: present
+  when:
+    - "'prometheus-node-exporter.service' not in ansible_facts.services"
+    - "'node_exporter.service' not in ansible_facts.services"
+
+- name: Check node_exporter is listening on 9100
+  ansible.builtin.wait_for:
+    port: 9100
+    timeout: 15

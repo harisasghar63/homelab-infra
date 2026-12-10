@@ -1,7 +1,7 @@
 ---
-- name: Connectivity check
+- name: Baseline for all hosts
   hosts: all
-  gather_facts: false
-  tasks:
-    - name: Ping every host
-      ansible.builtin.ping:
+  become: true
+  roles:
+    - common
+    - node_exporter
