@@ -11,3 +11,9 @@
   become: true
   roles:
     - monitoring
+
+- name: Grafana
+  hosts: monitoring
+  become: true
+  roles:
+    - grafana

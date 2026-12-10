@@ -1,0 +1,34 @@
+---
+- name: Provision the homelab Prometheus data source
+  ansible.builtin.copy:
+    src: datasource.yml
+    dest: /etc/grafana/provisioning/datasources/homelab-prometheus.yml
+    owner: root
+    group: grafana
+    mode: "0640"
+  notify: Restart grafana
+
+- name: Provision the homelab dashboard folder
+  ansible.builtin.copy:
+    src: dashboards.yml
+    dest: /etc/grafana/provisioning/dashboards/homelab.yml
+    owner: root
+    group: grafana
+    mode: "0640"
+  notify: Restart grafana
+
+- name: Create the dashboard directory
+  ansible.builtin.file:
+    path: /var/lib/grafana/dashboards/homelab
+    state: directory
+    owner: root
+    group: grafana
+    mode: "0755"
+
+- name: Install the homelab alerts dashboard
+  ansible.builtin.copy:
+    src: homelab-alerts.json
+    dest: /var/lib/grafana/dashboards/homelab/homelab-alerts.json
+    owner: root
+    group: grafana
+    mode: "0644"
