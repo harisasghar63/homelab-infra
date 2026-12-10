@@ -1,0 +1,38 @@
+---
+- name: Create rules directory
+  ansible.builtin.file:
+    path: "{{ monitoring_rules_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Install alert rules
+  ansible.builtin.copy:
+    src: host-alerts.yml
+    dest: "{{ monitoring_rules_dir }}/host-alerts.yml"
+    mode: "0644"
+    validate: promtool check rules %s
+  notify: Restart prometheus
+
+- name: Generate prometheus.yml from the inventory
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: "{{ monitoring_prometheus_config }}"
+    mode: "0644"
+    backup: true
+    validate: promtool check config %s
+  notify: Restart prometheus
+
+- name: Apply Prometheus changes now
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait until every scrape target is up
+  ansible.builtin.uri:
+    url: http://localhost:9090/api/v1/targets
+    return_content: true
+  register: monitoring_targets
+  until: >-
+    monitoring_targets.json.data.activeTargets
+    | rejectattr('health', 'equalto', 'up') | list | length == 0
+  retries: 12
+  delay: 10
+  when: not ansible_check_mode
