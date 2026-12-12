@@ -7,7 +7,7 @@ node_exporter metrics, Prometheus with alert rules, and a Grafana alerts dashboa
 
 | Host  | IP           | Role                                    |
 |-------|--------------|-----------------------------------------|
-| web01 | 192.168.1.6  | Monitoring server (Prometheus, Grafana) + node_exporter |
+| web01 | host_IP  | Monitoring server (Prometheus, Grafana) + node_exporter |
 | web02 | 192.168.1.50 | node_exporter                           |
 
 Ansible runs from **web01** as the normal user `web01`, and connects to both hosts over SSH using keys.
@@ -73,8 +73,8 @@ Rules are in `roles/monitoring/files/host-alerts.yml`.
 
 There is no Alertmanager yet, so alerts are not sent anywhere. You can view them here:
 
-- Prometheus: http://192.168.1.6:9090/alerts
-- Grafana: http://192.168.1.6:3000, then **Dashboards → Homelab → Homelab alerts**
+- Prometheus: http://host_IP:9090/alerts
+- Grafana: http://host_IP:3000, then **Dashboards → Homelab → Homelab alerts**
 
 ## Testing alerts
 
