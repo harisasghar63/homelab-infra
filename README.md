@@ -8,7 +8,7 @@ node_exporter metrics, Prometheus with alert rules, and a Grafana alerts dashboa
 | Host  | IP           | Role                                    |
 |-------|--------------|-----------------------------------------|
 | web01 | host_IP  | Monitoring server (Prometheus, Grafana) + node_exporter |
-| web02 | 192.168.1.50 | node_exporter                           |
+| web02 | host_IP | node_exporter                           |
 
 Ansible runs from **web01** as the normal user `web01`, and connects to both hosts over SSH using keys.
 
